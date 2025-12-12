@@ -1,0 +1,164 @@
+package lab8;
+
+import java.util.*;
+
+public class Task {
+
+    public static void main(String[] args) {
+        CinemasDatabase db = new CinemasDatabase();
+
+        Actors actor1 = new Actors("Леонардо Ді Капріо");
+        Actors actor2 = new Actors("Бред Пітт");
+        Actors actor3 = new Actors("Марго Роббі");
+        Actors actor4 = new Actors("Юрій Ткач");
+
+        Movies movie1 = new Movies("Одного разу в Голлівуді", "Комедійна драма");
+        Movies movie2 = new Movies("Вовк з Уолл-стріт", "Біографія");
+        Movies movie3 = new Movies("Вавилон", "Історична драма");
+        Movies movie4 = new Movies("Великий Гетсбі", "Історична драма");
+
+        movie1.addActor(actor1); actor1.addMovie(movie1);
+        movie1.addActor(actor2); actor2.addMovie(movie1);
+        movie1.addActor(actor3); actor3.addMovie(movie1);
+
+        movie2.addActor(actor1); actor1.addMovie(movie2);
+        movie2.addActor(actor3); actor3.addMovie(movie2);
+
+        movie3.addActor(actor2); actor2.addMovie(movie3);
+        movie4.addActor(actor1); actor1.addMovie(movie4);
+
+        db.addActor(actor1); db.addActor(actor2);
+        db.addActor(actor3); db.addActor(actor4);
+        db.addMovie(movie1); db.addMovie(movie2); db.addMovie(movie3); db.addMovie(movie4);
+
+        System.out.println("-----------------------------------");
+        System.out.println("Демонстрація автоматичного сортування (TreeSet/TreeMap):");
+
+        System.out.println("\n1) Список всіх акторів (A-Z):");
+        for (Actors a : db.getAllActors()) {
+            System.out.println("   - " + a.getName());
+        }
+
+        System.out.println("\n2) Каталог фільмів за жанрами:");
+        Map<String, Set<Movies>> moviesByGenre = db.getMoviesByGenre();
+
+        for (String genre : moviesByGenre.keySet()) {
+            System.out.println("   Жанр [" + genre + "]:");
+            Set<Movies> moviesInGenre = moviesByGenre.get(genre);
+            for (Movies m : moviesInGenre) {
+                System.out.println("     * " + m.getTitle());
+            }
+        }
+    }
+}
+
+class Actors implements Comparable<Actors> {
+    private String name;
+    private Set<Movies> movies;
+
+    public Actors(String name) {
+        this.name = name;
+        this.movies = new TreeSet<>();
+    }
+
+    public String getName() { return name; }
+    public Set<Movies> getMovies() { return movies; }
+
+    public void addMovie(Movies movie) {
+        movies.add(movie);
+    }
+
+    @Override
+    public String toString() { return name; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Actors actor = (Actors) o;
+        return Objects.equals(name, actor.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name);
+    }
+
+    @Override
+    public int compareTo(Actors other) {
+        return this.name.compareTo(other.name);
+    }
+}
+
+class Movies implements Comparable<Movies> {
+    private String title;
+    private String genre;
+    private Set<Actors> actors;
+
+    public Movies(String title, String genre) {
+        this.title = title;
+        this.genre = genre;
+        this.actors = new TreeSet<>();
+    }
+
+    public String getTitle() { return title; }
+    public String getGenre() { return genre; }
+    public Set<Actors> getActors() { return actors; }
+
+    public void addActor(Actors actor) {
+        actors.add(actor);
+    }
+
+    public String toString() { return title; }
+
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Movies movie = (Movies) o;
+        return Objects.equals(title, movie.title);
+    }
+
+    public int hashCode() {
+        return Objects.hash(title);
+    }
+
+    public int compareTo(Movies other) {
+        return this.title.compareTo(other.title);
+    }
+}
+
+
+
+class CinemasDatabase {
+    private Set<Movies> allMovies;
+    private Set<Actors> allActors;
+
+    private Map<String, Set<Movies>> genreMap;
+
+    public CinemasDatabase() {
+        allMovies = new TreeSet<>();
+        allActors = new TreeSet<>();
+        genreMap = new TreeMap<>();
+    }
+
+    public Set<Movies> getAllMovies() { return allMovies; }
+    public Set<Actors> getAllActors() { return allActors; }
+
+    public void addMovie(Movies movie) {
+        if (allMovies.add(movie)) {
+            String genre = movie.getGenre();
+
+            genreMap.putIfAbsent(genre, new TreeSet<>());
+
+            genreMap.get(genre).add(movie);
+        }
+    }
+
+    public void addActor(Actors actor) {
+        allActors.add(actor);
+    }
+
+    public Map<String, Set<Movies>> getMoviesByGenre() {
+        return genreMap;
+    }
+}
